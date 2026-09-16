@@ -4,7 +4,7 @@
 **Spec:** ProofLayer **v0.3** (canonical in [docs/README.md](docs/README.md))  
 **Shape:** local mock vertical slice — not a production product
 
-This is a snapshot of implemented software. Product rules live in [CONSTITUTION.md](../CONSTITUTION.md). How to run the stack lives in [README.md](../README.md).
+This is a snapshot of implemented software **on `feature/java-backend-engineer`**. Product rules live in [CONSTITUTION.md](../CONSTITUTION.md). How to run the stack lives in [README.md](../README.md). Git rules: [BRANCHING.md](BRANCHING.md).
 
 ## What the slice does
 

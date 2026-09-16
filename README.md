@@ -1,10 +1,14 @@
-# ProofLayer
+# ProofLayer — Java Backend Engineer
+
+**Branch:** `feature/java-backend-engineer`  
+This feature branch is the runnable mock slice for the **Java Backend Engineer** job role. Product overview and Git rules live on `main` (`docs/BRANCHING.md`). Merge here → `develop` only after thorough testing.
 
 Pre-interview skill verification. This repository currently contains a **local mock vertical slice**: PostgreSQL, Flyway/JPA, recruiter and candidate APIs, and a simple Next.js workflow UI. Intelligence is fixture-based. There is no live model, video, or STT.
 
 Product specifications: [docs/README.md](docs/README.md)  
-What is implemented today: [docs/what_we_developed.md](docs/what_we_developed.md)  
-Product constitution: [CONSTITUTION.md](CONSTITUTION.md)
+What is implemented on this branch: [docs/what_we_developed.md](docs/what_we_developed.md)  
+Product constitution: [CONSTITUTION.md](CONSTITUTION.md)  
+Branching model: [docs/BRANCHING.md](docs/BRANCHING.md)
 
 Product specification is **v0.3** (recruiter triage / attention management). Historical drafts: `archive/v0.1`, `archive/v0.2`, `archive/v0.3`. Do not implement from v0.1 or v0.2. Real LLM/Ollama is scheduled after deterministic triage, not before.
 
