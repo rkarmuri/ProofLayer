@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: prooflayer-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-prooflayer}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-prooflayer}
+      POSTGRES_DB: ${POSTGRES_DB:-prooflayer}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - prooflayer_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  prooflayer_postgres_data:
