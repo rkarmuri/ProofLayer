@@ -1,0 +1,49 @@
+{
+  "items": [
+    {
+      "skillName": "Java",
+      "requiredOrPreferred": "REQUIRED",
+      "importance": "HIGH",
+      "expectedRoleLevel": "MID_LEVEL",
+      "competencyAreas": "language fundamentals, collections, concurrency basics",
+      "verificationPriority": "HIGH",
+      "sourceExcerpt": "Java backend engineer"
+    },
+    {
+      "skillName": "Spring Boot",
+      "requiredOrPreferred": "REQUIRED",
+      "importance": "HIGH",
+      "expectedRoleLevel": "MID_LEVEL",
+      "competencyAreas": "dependency injection, services, configuration",
+      "verificationPriority": "HIGH",
+      "sourceExcerpt": "Spring Boot services"
+    },
+    {
+      "skillName": "REST APIs",
+      "requiredOrPreferred": "REQUIRED",
+      "importance": "HIGH",
+      "expectedRoleLevel": "MID_LEVEL",
+      "competencyAreas": "resource design, HTTP semantics",
+      "verificationPriority": "HIGH",
+      "sourceExcerpt": "developing REST APIs"
+    },
+    {
+      "skillName": "PostgreSQL",
+      "requiredOrPreferred": "REQUIRED",
+      "importance": "HIGH",
+      "expectedRoleLevel": "MID_LEVEL",
+      "competencyAreas": "schema, transactions, connections",
+      "verificationPriority": "HIGH",
+      "sourceExcerpt": "Worked with PostgreSQL"
+    },
+    {
+      "skillName": "AWS Lambda",
+      "requiredOrPreferred": "PREFERRED",
+      "importance": "MEDIUM",
+      "expectedRoleLevel": "MID_LEVEL",
+      "competencyAreas": "serverless APIs, concurrency, downstream connections",
+      "verificationPriority": "HIGH",
+      "sourceExcerpt": "AWS Lambda"
+    }
+  ]
+}

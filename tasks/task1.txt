@@ -1,0 +1,194 @@
+You are implementing ProofLayer according to the repository's product specifications.
+
+READ THESE FILES FIRST:
+- docs/artifact-1-product-requirements.md
+- docs/artifact-2-candidate-journey.md
+- docs/artifact-3-recruiter-journey.md
+- docs/artifact-4-verification-engine.md
+- docs/artifact-5-technical-architecture.md
+- CONSTITUTION.md
+
+IMPORTANT:
+- These documents are the source of truth.
+- Do not invent product behavior.
+- Do not redesign the architecture.
+- Do not implement features outside this task.
+- Do not add AI, video, authentication, business entities, or assessment logic yet.
+- If something is ambiguous, do NOT make a broad product decision. Report the ambiguity at the end.
+
+TASK #1 — PROOFLAYER REPOSITORY FOUNDATION
+
+Goal:
+Create the initial runnable repository foundation only.
+
+Build the following:
+
+1. Repository structure
+
+prooflayer/
+├── README.md
+├── CONSTITUTION.md
+├── docker-compose.yml
+├── .env.example
+├── docs/
+├── backend/
+├── frontend/
+├── ai/
+└── scripts/
+
+Do not populate business logic yet.
+
+2. Backend
+
+Create a Java 21 + Spring Boot application under:
+
+backend/
+
+Requirements:
+- Maven
+- application starts successfully
+- clean package structure consistent with Artifact #5
+- expose:
+
+GET /api/v1/health
+
+Response:
+
+{
+  "status": "UP"
+}
+
+Use a simple typed response object rather than a raw string.
+
+3. PostgreSQL
+
+Create docker-compose.yml with a local PostgreSQL service.
+
+Requirements:
+- configurable username/password/database through environment variables
+- persistent local volume
+- health check
+- backend configuration must be able to connect to it
+- do NOT create the ProofLayer business schema yet
+- do NOT add JPA entities yet
+- do NOT add Flyway migrations yet unless absolutely required for the application to start; prefer leaving schema creation for Task #2
+
+4. Frontend
+
+Create a Next.js + TypeScript application under:
+
+frontend/
+
+Create only route shells for:
+
+/recruiter
+/verify/[sessionId]
+
+The pages should be simple placeholders stating the route name.
+
+Do not build the real recruiter or candidate UI yet.
+
+5. Environment/configuration
+
+Create:
+- .env.example
+- appropriate local configuration files
+- no secrets committed
+- sensible local ports
+- README instructions for starting the project
+
+6. Docker Compose
+
+docker compose up should successfully start PostgreSQL.
+
+Do not containerize the Spring Boot or Next.js applications yet unless it is necessary for the local setup. Local development processes are acceptable.
+
+7. Tests
+
+Backend:
+- test that the application context loads
+- test GET /api/v1/health
+
+Frontend:
+- ensure the application builds successfully
+- ensure the two routes compile
+
+8. Documentation
+
+README must explain:
+
+- prerequisites
+- Java version
+- Maven usage
+- Node/package manager requirements
+- starting PostgreSQL
+- starting backend
+- starting frontend
+- health endpoint
+- available route shells
+
+9. Scope restrictions
+
+DO NOT IMPLEMENT:
+- authentication
+- recruiter functionality
+- candidate functionality
+- jobs
+- resumes
+- Skill Map
+- AI
+- Ollama
+- STT
+- video recording
+- media uploads
+- assessment sessions
+- questions
+- answers
+- evidence
+- behavioral evaluation
+- originality detection
+- reports
+- Glows and Grows
+- database business schema
+- production deployment
+- Kubernetes
+- Kafka
+- microservices
+
+10. Engineering rules
+
+- Keep the implementation minimal.
+- Avoid unnecessary dependencies.
+- Follow Artifact #5 module/package conventions.
+- Use /api/v1 consistently.
+- Do not create parallel API styles.
+- Do not add speculative abstractions that are not needed for this task.
+- Do not silently modify the product artifacts.
+- Do not rewrite the architecture documents.
+- Prefer boring, maintainable code.
+
+DEFINITION OF DONE
+
+The task is complete only when all of these are true:
+
+[ ] Repository structure exists
+[ ] PostgreSQL starts with docker compose
+[ ] Spring Boot starts
+[ ] GET /api/v1/health returns 200 and {"status":"UP"}
+[ ] Backend tests pass
+[ ] Next.js builds
+[ ] /recruiter works
+[ ] /verify/[sessionId] works
+[ ] README contains local setup instructions
+[ ] .env.example exists
+[ ] No product features outside this task were implemented
+
+When finished, provide:
+
+1. Files created/changed
+2. Commands used to verify the system
+3. Test/build results
+4. Any ambiguity or deviation from the artifacts
+5. A concise summary of what is intentionally NOT implemented
+
+Do not proceed to Task #2.

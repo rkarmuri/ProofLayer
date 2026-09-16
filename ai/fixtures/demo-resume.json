@@ -1,0 +1,6 @@
+{
+  "originalFilename": "demo-candidate-resume.txt",
+  "contentType": "text/plain",
+  "storageReference": "mock://resumes/demo-candidate-resume.txt",
+  "extractedText": "Demo candidate resume:\nJava backend engineer with experience developing REST APIs\nusing Spring Boot and AWS Lambda. Worked with PostgreSQL,\nS3, unit testing, and CI/CD."
+}

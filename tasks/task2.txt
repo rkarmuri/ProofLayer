@@ -1,0 +1,366 @@
+TASK #2 — MINIMUM PERSISTENT DOMAIN + FLYWAY
+
+READ FIRST:
+- docs/01_product_requirements.md
+- docs/02_candidate_journey.md
+- docs/03_recruiter_journey.md
+- docs/04_verification_engine.md
+- docs/05_technical_architecture_build_plan.md
+- CONSTITUTION.md
+
+These files are the source of truth.
+Do not invent product behavior.
+Do not implement features outside this task.
+
+GOAL
+
+Introduce Flyway and the minimum relational domain needed for the first ProofLayer vertical slice.
+
+The goal is:
+
+Job
+  → Candidate
+  → Resume
+  → Skill Map
+  → Verification Request
+  → Assessment Session
+  → Question
+  → Answer
+
+This task establishes persistence only.
+Do not build the full AI/evidence system yet.
+
+1. FLYWAY
+
+Add Flyway to the backend.
+
+Requirements:
+- Flyway migrations enabled
+- PostgreSQL is the migration target
+- migrations stored under the standard Spring Boot location
+- application startup must fail clearly if a migration is invalid
+- do not use Hibernate auto-create/update for the schema
+
+Use:
+spring.jpa.hibernate.ddl-auto=validate
+
+2. JPA
+
+Add Spring Data JPA.
+
+Use the database schema created by Flyway.
+JPA must validate the schema rather than create it.
+
+3. ENTITIES
+
+Create only these initial domain entities:
+
+Job
+Candidate
+Resume
+SkillMapItem
+VerificationRequest
+AssessmentSession
+Question
+Answer
+
+Use UUID identifiers.
+
+Do not add speculative fields.
+
+Each entity should contain:
+- id
+- createdAt
+- updatedAt where meaningful
+
+4. RELATIONSHIPS
+
+Use simple explicit relationships:
+
+Job
+  ├── SkillMapItems
+  └── Candidates / VerificationRequests
+
+Candidate
+  └── Resumes
+
+VerificationRequest
+  ├── Job
+  ├── Candidate
+  └── AssessmentSession
+
+AssessmentSession
+  └── Questions/Answers
+
+Question
+  └── Answers
+
+Resume
+  └── belongs to Candidate
+
+Do not introduce unnecessary bidirectional relationships if a unidirectional relationship is sufficient.
+
+5. JOB
+
+Minimum fields:
+
+- id
+- title
+- description
+- roleLevel
+- createdAt
+- updatedAt
+
+roleLevel must be an explicit enum:
+JUNIOR
+MID_LEVEL
+SENIOR
+
+Do not infer role level automatically.
+
+6. CANDIDATE
+
+Minimum fields:
+
+- id
+- name
+- email
+- createdAt
+- updatedAt
+
+Do not add unrelated personal information.
+
+7. RESUME
+
+Minimum fields:
+
+- id
+- candidateId
+- originalFilename
+- contentType
+- storageReference
+- extractedText
+- createdAt
+- updatedAt
+
+Do not implement actual file upload yet.
+storageReference is only a placeholder for the persistence model.
+
+8. SKILL MAP ITEM
+
+Minimum fields:
+
+- id
+- jobId
+- skillName
+- requiredOrPreferred
+- importance
+- expectedRoleLevel
+- competencyAreas
+- verificationPriority
+- sourceExcerpt
+- createdAt
+- updatedAt
+
+Use explicit enums where appropriate.
+
+Do not let AI populate this yet.
+We will use fake/mock data in later tasks.
+
+9. VERIFICATION REQUEST
+
+Minimum fields:
+
+- id
+- jobId
+- candidateId
+- resumeId
+- status
+- createdAt
+- updatedAt
+
+Status should support the recruiter workflow needed by the current vertical slice.
+
+Use a small explicit enum.
+Do not create the entire future lifecycle yet.
+
+10. ASSESSMENT SESSION
+
+Minimum fields:
+
+- id
+- verificationRequestId
+- status
+- sessionMode
+- startedAt
+- completedAt
+- activeVerificationStartedAt
+- createdAt
+- updatedAt
+
+Session mode:
+VIDEO_STANDARD
+VIDEO_EVIDENCE_LIMITED
+
+Session status should support:
+CREATED
+CONSENTED
+DEVICE_READY
+STARTED
+IN_PROGRESS
+COMPLETED
+EXPIRED
+CANCELLED
+FAILED_TECHNICAL
+
+Do not allow arbitrary strings.
+
+11. QUESTION
+
+Minimum fields:
+
+- id
+- assessmentSessionId
+- sequence
+- text
+- questionType
+- verificationTargetReference
+- createdAt
+
+Question type should be an enum.
+
+Use only the types already defined by Artifact #4 where appropriate.
+
+Do not build question generation.
+
+12. ANSWER
+
+Minimum fields:
+
+- id
+- assessmentSessionId
+- questionId
+- answerText
+- submittedAt
+- durationSeconds
+- sessionMode
+- createdAt
+
+Answer must be immutable after submission.
+
+Do not add evaluation/evidence fields yet.
+
+13. DATABASE RULES
+
+- UUID primary keys
+- foreign keys enforced
+- NOT NULL wherever the domain requires it
+- sensible indexes on foreign keys
+- unique constraints where necessary
+- timestamps stored consistently
+- do not use JSON blobs for fields that clearly belong in relational columns
+- do not over-normalize simple fields
+
+14. MIGRATION
+
+Create the first Flyway migration with the complete schema for ONLY the entities in this task.
+
+Do not create tables for:
+- evidence
+- evaluations
+- AI runs
+- media
+- transcript
+- behavioral evidence
+- originality signals
+- candidate feedback
+- recruiter decisions
+- notes
+
+Those belong to later tasks.
+
+15. TESTS
+
+Add integration tests using the existing PostgreSQL/Testcontainers strategy from the repository.
+
+At minimum verify:
+
+- Flyway migration succeeds
+- Spring context starts with JPA validation
+- Job can be persisted
+- Candidate can be persisted
+- Resume can be associated with Candidate
+- SkillMapItem can be associated with Job
+- VerificationRequest links Job + Candidate + Resume
+- AssessmentSession links to VerificationRequest
+- Question links to AssessmentSession
+- Answer links to Question
+- invalid foreign-key relationships are rejected
+
+Do not weaken tests by disabling datasource auto-configuration.
+
+16. SEED DATA
+
+Do not add production seed data.
+
+A separate test fixture can create:
+- one Java Backend job
+- one candidate
+- one resume
+- a few SkillMapItems
+
+Only for integration tests.
+
+17. API
+
+Do not build the full CRUD API yet.
+
+Only make the repository/service layer ready for the next vertical-slice task.
+
+Keep the existing:
+GET /api/v1/health
+
+working.
+
+18. ENGINEERING RULES
+
+- Keep the modular monolith structure from Artifact #5.
+- Keep domain logic out of controllers.
+- Do not expose JPA entities directly through APIs.
+- Use DTOs at the API boundary.
+- Avoid speculative service abstractions.
+- Do not modify product artifacts.
+- Do not add authentication.
+- Do not add AI.
+- Do not add video.
+- Do not add STT.
+- Do not add media storage.
+- Do not add evidence evaluation.
+
+19. DEFINITION OF DONE
+
+[ ] Flyway enabled
+[ ] JPA enabled
+[ ] ddl-auto=validate
+[ ] Initial migration succeeds
+[ ] All eight entities exist
+[ ] Relationships and foreign keys work
+[ ] PostgreSQL integration tests pass
+[ ] Existing health test still passes
+[ ] No product features outside this task were implemented
+[ ] README updated with database/migration development instructions
+
+20. FINAL RESPONSE
+
+When complete, report:
+
+1. Files created/changed
+2. Migration name
+3. Database tables created
+4. Entity relationships
+5. Tests executed and results
+6. Any deviations or ambiguities
+7. Explicitly list what was NOT implemented
+
+STOP AFTER TASK #2.
+Do not proceed to Task #3.

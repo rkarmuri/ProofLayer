@@ -1,0 +1,64 @@
+html,
+body {
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  background: #f6f7f9;
+  color: #1a1a1a;
+}
+
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.card {
+  background: white;
+  border: 1px solid #d8dde6;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+label {
+  display: block;
+  margin: 8px 0 4px;
+}
+
+textarea {
+  width: 100%;
+  min-height: 120px;
+}
+
+.error {
+  color: #9b1c1c;
+}
+
+.mock-banner {
+  background: #fff7e6;
+  border: 1px solid #e6c35c;
+  padding: 8px 12px;
+  margin-bottom: 16px;
+}
+
+a {
+  color: #123a73;
+}

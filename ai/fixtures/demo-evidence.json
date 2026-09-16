@@ -1,0 +1,80 @@
+{
+  "bySequence": {
+    "1": [
+      {
+        "skillName": "Java",
+        "evidenceType": "DIRECT_CORRECTNESS",
+        "evidenceStrength": "STRONG",
+        "evidenceText": "Candidate explained dependency injection as inversion of control that decouples construction from use.",
+        "demonstratedLevel": "DEMONSTRATED",
+        "confidence": "HIGH"
+      },
+      {
+        "skillName": "Spring Boot",
+        "evidenceType": "DIRECT_CORRECTNESS",
+        "evidenceStrength": "STRONG",
+        "evidenceText": "Candidate described Spring-managed beans and constructor injection as the default wiring approach.",
+        "demonstratedLevel": "DEMONSTRATED",
+        "confidence": "HIGH"
+      }
+    ],
+    "2": [
+      {
+        "skillName": "Spring Boot",
+        "evidenceType": "APPLIED_REASONING",
+        "evidenceStrength": "STRONG",
+        "evidenceText": "Candidate connected constructor injection to substituting test doubles without a Spring container.",
+        "demonstratedLevel": "DEMONSTRATED",
+        "confidence": "HIGH"
+      }
+    ],
+    "3": [
+      {
+        "skillName": "REST APIs",
+        "evidenceType": "DOMAIN_EXPERIENCE",
+        "evidenceStrength": "MODERATE",
+        "evidenceText": "Candidate described a resource-oriented API decision but did not cover error contracts or versioning in depth.",
+        "demonstratedLevel": "PARTIALLY_DEMONSTRATED",
+        "confidence": "MEDIUM"
+      }
+    ],
+    "4": [
+      {
+        "skillName": "Java",
+        "evidenceType": "DIAGNOSTIC_REASONING",
+        "evidenceStrength": "MODERATE",
+        "evidenceText": "Candidate started with logs, recent deploy diff, and dependency health rather than guessing a root cause.",
+        "demonstratedLevel": "DEMONSTRATED",
+        "confidence": "HIGH"
+      }
+    ],
+    "5": [
+      {
+        "skillName": "Java",
+        "evidenceType": "BEHAVIORAL_ACTION",
+        "evidenceStrength": "MODERATE",
+        "evidenceText": "Candidate described reversing a technical decision after production feedback and communicating the change.",
+        "demonstratedLevel": "DEMONSTRATED",
+        "confidence": "HIGH"
+      }
+    ],
+    "6": [
+      {
+        "skillName": "AWS Lambda",
+        "evidenceType": "TRADEOFF_REASONING",
+        "evidenceStrength": "MODERATE",
+        "evidenceText": "Candidate recognized connection pressure under concurrency but did not fully compare RDS Proxy vs pool sizing vs provisioned concurrency.",
+        "demonstratedLevel": "PARTIALLY_DEMONSTRATED",
+        "confidence": "MEDIUM"
+      },
+      {
+        "skillName": "PostgreSQL",
+        "evidenceType": "MISSING_EVIDENCE",
+        "evidenceStrength": "WEAK",
+        "evidenceText": "Limited evidence of production PostgreSQL connection troubleshooting beyond naming the symptom.",
+        "demonstratedLevel": "LIMITED_EVIDENCE",
+        "confidence": "LOW"
+      }
+    ]
+  }
+}

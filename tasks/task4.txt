@@ -1,0 +1,402 @@
+TASK #4 — BACKEND UNIT TEST COVERAGE
+
+You completed Task #4 successfully.
+
+Now perform a TEST-ONLY quality task.
+
+Do NOT add new product functionality.
+Do NOT change API behavior.
+Do NOT refactor production code merely to increase coverage unless the production code is genuinely untestable and the minimal change is justified.
+
+READ FIRST:
+
+- docs/01_product_requirements.md
+- docs/02_candidate_journey.md
+- docs/03_recruiter_journey.md
+- docs/04_verification_engine.md
+- docs/05_technical_architecture_build_plan.md
+- CONSTITUTION.md
+
+Also inspect the existing Task #1–#3 implementation and all existing tests.
+
+==================================================
+GOAL
+==================================================
+
+Add comprehensive backend unit tests for all production classes where unit testing is meaningful.
+
+Focus on business logic and decision-making.
+
+Do NOT write meaningless tests just to increase coverage.
+
+==================================================
+EXCLUDE FROM UNIT TEST TARGET
+==================================================
+
+Do NOT write unit tests solely for:
+
+- DTO classes
+- JPA entity classes
+- getters/setters
+- generated code
+- trivial enum declarations
+- repository interfaces without custom behavior
+- framework-generated behavior
+
+If a repository contains custom query/business logic, test that separately with integration tests where appropriate.
+
+==================================================
+PRIMARY TEST TARGETS
+==================================================
+
+Identify and test all meaningful production classes under:
+
+- recruiter
+- job
+- skillmap
+- candidate
+- resume
+- verification
+- evaluation
+- evidence
+- reporting
+- feedback
+- AI provider
+- session/state logic
+- access/authorization logic
+- shared utilities containing business behavior
+- controllers where meaningful behavior exists
+
+Before writing tests, produce a short inventory:
+
+Class | Type | Unit-test target? | Reason
+
+Then implement the tests.
+
+==================================================
+COVERAGE TARGETS
+==================================================
+
+For meaningful business logic:
+
+C0 / line coverage:
+Target 90–100%
+
+C1 / branch coverage:
+Target 85–100%
+
+For critical product rules, target 100% C0 and C1:
+
+- session state transitions
+- question limits
+- skip limits
+- duplicate answer protection
+- completion guards
+- candidate/session access guards
+- verification lifecycle
+- evidence aggregation
+- NOT_ASSESSED handling
+- recruiter decision logic
+- Skill Map priority/validation logic
+- mock AI decisions where they affect application behavior
+
+Do not artificially change production logic simply to reach a coverage number.
+
+If a branch is not reasonably unit-testable, document why.
+
+==================================================
+USEFUL UNIT TEST BEHAVIOR
+==================================================
+
+Tests must verify behavior, not implementation details.
+
+Examples:
+
+1. State transitions
+
+Test every valid transition:
+
+CREATED → CONSENTED
+CONSENTED → DEVICE_READY
+DEVICE_READY → STARTED
+STARTED → IN_PROGRESS
+IN_PROGRESS → COMPLETED
+
+And invalid transitions must be rejected.
+
+2. Answer handling
+
+Test:
+
+- valid answer
+- duplicate answer
+- answer before session starts
+- answer after completion
+- answer for wrong question/session
+- immutable submission behavior
+
+3. Skip
+
+Test:
+
+- first skip accepted
+- second skip rejected
+- skip maps to NO_EVIDENCE
+- skip does not become FAILED
+
+4. Evidence
+
+Test:
+
+- evidence traces to question
+- evidence traces to answer
+- evidence traces to skill
+- NOT_ASSESSED remains NOT_ASSESSED
+- one weak answer does not destroy the whole skill assessment
+- confidence remains separate from demonstrated level
+
+5. Skill Map
+
+Test:
+
+- creation
+- update
+- priority changes
+- required/preferred validation
+- invalid updates
+- duplicate/invalid skills where applicable
+
+6. Verification
+
+Test:
+
+- valid creation
+- invalid job/candidate/resume relationships
+- missing required data
+- correct initial session state
+- question creation/ordering if service logic exists
+
+7. Recruiter decisions
+
+Test:
+
+INTERVIEW
+REVIEW
+DO_NOT_ADVANCE
+
+and invalid transitions/duplicate decisions if applicable.
+
+8. Report
+
+Test that recruiter reports are composed from persisted evidence and do not invent evidence.
+
+9. Candidate access
+
+Test:
+
+- correct session access
+- wrong session denied
+- candidate cannot access recruiter report
+- recruiter-only information stays protected
+
+10. Fake AI
+
+Test deterministic behavior of FakeAiProvider.
+
+It must return stable fixtures.
+
+Do not test future real LLM behavior.
+
+==================================================
+TEST QUALITY
+==================================================
+
+Use:
+
+- JUnit 5
+- Mockito where appropriate
+- AssertJ if already present
+- existing project testing conventions
+
+Prefer:
+
+Arrange
+Act
+Assert
+
+Tests should have descriptive names.
+
+Avoid:
+
+- excessive mocking
+- mocking every object
+- testing private methods directly
+- brittle verification of internal call order unless behavior requires it
+- giant test methods
+
+Use parameterized tests for related branch cases where it improves clarity.
+
+==================================================
+CONTROLLER TESTS
+==================================================
+
+For controllers with meaningful validation or access behavior, add focused web-layer tests.
+
+Verify:
+
+- HTTP status
+- validation behavior
+- error response
+- authorization/access guard
+- DTO response shape
+
+Do not duplicate all service tests through the controller.
+
+==================================================
+INTEGRATION TESTS
+==================================================
+
+Do NOT convert everything into unit tests.
+
+Keep existing PostgreSQL/Flyway integration tests.
+
+Add integration tests only where:
+
+- JPA mapping matters
+- transaction behavior matters
+- repository query behavior matters
+- database constraints matter
+
+Do not remove or weaken existing integration tests.
+
+==================================================
+MOCKED DEPENDENCIES
+==================================================
+
+For service unit tests:
+
+- mock repositories
+- mock external providers
+- mock AI provider
+- mock file storage where applicable
+
+But do not mock the class under test.
+
+==================================================
+CRITICAL PRODUCT RULES
+==================================================
+
+These must have explicit tests:
+
+- 10-minute/session limit logic where implemented
+- max 8 question turns
+- max 1 skip
+- max follow-ups where implemented
+- completed sessions cannot accept answers
+- answers are immutable
+- NOT_ASSESSED ≠ failed
+- VIDEO_EVIDENCE_LIMITED ≠ VIDEO_STANDARD
+- candidate cannot access recruiter-only information
+- recruiter decisions remain human-controlled
+- no auto-hire/reject behavior
+
+If any of these rules are not yet represented in production code, do NOT invent new behavior.
+Instead report:
+
+"Rule not yet implemented; no test added."
+
+==================================================
+CODE COVERAGE
+==================================================
+
+Add the appropriate Maven coverage tool already consistent with the repository.
+
+If no coverage tool exists, use JaCoCo.
+
+Configure:
+
+- line coverage
+- branch coverage
+
+Do not fail the entire Maven build at an unnecessarily high global threshold yet.
+
+Instead generate the coverage report and identify:
+
+1. overall C0
+2. overall C1
+3. business-logic C0
+4. business-logic C1
+5. critical-rule C0/C1
+
+==================================================
+COVERAGE REPORT
+==================================================
+
+After implementation run:
+
+./mvnw test
+
+and the appropriate JaCoCo report/verification command.
+
+Report:
+
+- tests before
+- tests after
+- total test count
+- failures
+- C0 percentage
+- C1 percentage
+- top uncovered production classes
+- any intentionally uncovered classes
+- any production-code changes made solely to improve testability
+
+==================================================
+DO NOT GAME COVERAGE
+==================================================
+
+Do not:
+
+- exclude difficult business classes from coverage
+- add meaningless tests
+- call getters just for coverage
+- weaken branches
+- change logic to make coverage easier
+- remove tests because they are hard to satisfy
+
+Coverage is a diagnostic, not the goal.
+
+==================================================
+DEFINITION OF DONE
+==================================================
+
+[ ] All meaningful backend business classes have unit tests
+[ ] DTOs/entities are excluded from meaningless unit-test coverage
+[ ] Critical state/limit/access rules are explicitly tested
+[ ] C0 and C1 reports are generated
+[ ] Existing Task #3 tests still pass
+[ ] No product behavior changed
+[ ] No new product feature added
+[ ] No Task #4 work started
+[ ] Uncovered meaningful branches are documented
+[ ] README or developer docs explain how to run tests and coverage
+
+==================================================
+FINAL RESPONSE
+==================================================
+
+Report:
+
+1. Production classes reviewed
+2. Classes unit-tested
+3. Classes intentionally excluded and why
+4. Number of unit tests added
+5. Total test count
+6. C0 coverage
+7. C1 coverage
+8. Critical-rule coverage
+9. Existing integration tests status
+10. Any production-code changes made for testability
+11. Remaining uncovered business logic
+12. Explicit confirmation that Task #4 was NOT started
+
+STOP AFTER THIS TESTING TASK.

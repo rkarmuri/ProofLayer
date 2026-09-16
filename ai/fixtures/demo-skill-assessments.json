@@ -1,0 +1,39 @@
+{
+  "assessments": [
+    {
+      "skillName": "Java",
+      "resumeClaim": "Claimed Java backend experience",
+      "demonstratedLevel": "DEMONSTRATED",
+      "confidence": "HIGH",
+      "status": "VERIFIED"
+    },
+    {
+      "skillName": "Spring Boot",
+      "resumeClaim": "Claimed Spring Boot REST API work",
+      "demonstratedLevel": "DEMONSTRATED",
+      "confidence": "HIGH",
+      "status": "VERIFIED"
+    },
+    {
+      "skillName": "REST APIs",
+      "resumeClaim": "Claimed REST API design experience",
+      "demonstratedLevel": "PARTIALLY_DEMONSTRATED",
+      "confidence": "MEDIUM",
+      "status": "PARTIALLY_VERIFIED"
+    },
+    {
+      "skillName": "AWS Lambda",
+      "resumeClaim": "Claimed AWS Lambda experience",
+      "demonstratedLevel": "PARTIALLY_DEMONSTRATED",
+      "confidence": "MEDIUM",
+      "status": "PARTIALLY_VERIFIED"
+    },
+    {
+      "skillName": "PostgreSQL",
+      "resumeClaim": "Claimed PostgreSQL experience",
+      "demonstratedLevel": "LIMITED_EVIDENCE",
+      "confidence": "LOW",
+      "status": "INSUFFICIENT_EVIDENCE"
+    }
+  ]
+}
