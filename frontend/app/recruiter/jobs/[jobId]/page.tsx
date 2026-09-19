@@ -149,7 +149,7 @@ export default function RecruiterJobPage() {
       <div className="card">
         <h2>Skill map</h2>
         <button type="button" onClick={() => analyze().catch((err: Error) => setError(err.message))}>
-          Generate mock skill map
+          Generate skill map
         </button>
         {skills.map((item) => (
           <p key={item.id}>

@@ -63,10 +63,15 @@ class DomainPersistenceTest extends AbstractPostgresIntegrationTest {
     @Test
     void flywayAppliedInitialDomainMigration() {
         Integer versionCount = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM flyway_schema_history WHERE version IN ('1', '2', '3', '4') AND success = true",
+                "SELECT COUNT(*) FROM flyway_schema_history WHERE version IN ('1', '2', '3', '4', '5') AND success = true",
                 Integer.class
         );
-        assertThat(versionCount).isEqualTo(4);
+        assertThat(versionCount).isEqualTo(5);
+        Integer aiRuns = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM information_schema.tables WHERE table_name = 'ai_runs'",
+                Integer.class
+        );
+        assertThat(aiRuns).isEqualTo(1);
     }
 
     @Test

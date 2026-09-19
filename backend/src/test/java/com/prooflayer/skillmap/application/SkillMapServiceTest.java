@@ -1,7 +1,10 @@
 package com.prooflayer.skillmap.application;
 
+import com.prooflayer.ai.AiException;
 import com.prooflayer.ai.AiOperation;
 import com.prooflayer.ai.AiProvider;
+import com.prooflayer.ai.JobAnalysisRequest;
+import com.prooflayer.ai.application.AiRunRecorder;
 import com.prooflayer.ai.fixtures.SkillMapFixture;
 import com.prooflayer.api.dto.ApiDtos.SkillMapItemPatch;
 import com.prooflayer.api.dto.ApiDtos.SkillMapPatchRequest;
@@ -43,6 +46,8 @@ class SkillMapServiceTest {
     private SkillMapItemRepository skillMapItemRepository;
     @Mock
     private AiProvider aiProvider;
+    @Mock
+    private AiRunRecorder aiRunRecorder;
     @InjectMocks
     private SkillMapService skillMapService;
 
@@ -51,7 +56,7 @@ class SkillMapServiceTest {
         Job job = Entities.job();
         when(jobService.require(job.getId())).thenReturn(job);
         when(skillMapItemRepository.existsByJobId(job.getId())).thenReturn(false);
-        when(aiProvider.generateStructured(eq(AiOperation.ANALYZE_JOB), eq(job), eq(SkillMapFixture.class)))
+        when(aiProvider.generateStructured(eq(AiOperation.ANALYZE_JOB), any(JobAnalysisRequest.class), eq(SkillMapFixture.class)))
                 .thenReturn(new SkillMapFixture(List.of(new SkillMapFixture.Item(
                         "Java",
                         RequiredOrPreferred.REQUIRED,
@@ -87,6 +92,22 @@ class SkillMapServiceTest {
         skillMapService.analyze(job.getId());
 
         verify(aiProvider, never()).generateStructured(any(), any(), any());
+        verify(skillMapItemRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldNotPersistInvalidAiOutput() {
+        Job job = Entities.job();
+        when(jobService.require(job.getId())).thenReturn(job);
+        when(skillMapItemRepository.existsByJobId(job.getId())).thenReturn(false);
+        when(aiProvider.generateStructured(eq(AiOperation.ANALYZE_JOB), any(JobAnalysisRequest.class), eq(SkillMapFixture.class)))
+                .thenThrow(new AiException(AiException.RESPONSE_SCHEMA_INVALID, "bad schema"));
+
+        assertThatThrownBy(() -> skillMapService.analyze(job.getId()))
+                .isInstanceOf(AiException.class)
+                .extracting(exception -> ((AiException) exception).getCode())
+                .isEqualTo(AiException.RESPONSE_SCHEMA_INVALID);
+
         verify(skillMapItemRepository, never()).save(any());
     }
 

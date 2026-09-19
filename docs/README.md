@@ -25,7 +25,7 @@ Historical drafts: `archive/v0.1/`, `archive/v0.2/`, `archive/v0.3/`. Do **not**
 - **Goal:** first working model in **3 months**
 - **Ceiling:** demo-quality first model in **6 months**
 - Local, **$0 paid infrastructure** until the demo is proven
-- **Now:** mock E2E + deterministic recruiter triage. Real LLM/Ollama is after triage.
+- **Now:** mock E2E + deterministic recruiter triage + optional local Ollama for `ANALYZE_JOB` only.
 
 ## Locked decisions (read once)
 

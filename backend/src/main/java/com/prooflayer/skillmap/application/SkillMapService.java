@@ -1,7 +1,11 @@
 package com.prooflayer.skillmap.application;
 
+import com.prooflayer.ai.AiException;
 import com.prooflayer.ai.AiOperation;
 import com.prooflayer.ai.AiProvider;
+import com.prooflayer.ai.JobAnalysisRequest;
+import com.prooflayer.ai.application.AiRunRecorder;
+import com.prooflayer.ai.domain.AiRunStatus;
 import com.prooflayer.ai.fixtures.SkillMapFixture;
 import com.prooflayer.api.dto.ApiDtos.SkillMapItemPatch;
 import com.prooflayer.api.dto.ApiDtos.SkillMapItemResponse;
@@ -15,7 +19,6 @@ import com.prooflayer.skillmap.infrastructure.SkillMapItemRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -25,22 +28,37 @@ public class SkillMapService {
     private final JobService jobService;
     private final SkillMapItemRepository skillMapItemRepository;
     private final AiProvider aiProvider;
+    private final AiRunRecorder aiRunRecorder;
 
     public SkillMapService(
             JobService jobService,
             SkillMapItemRepository skillMapItemRepository,
-            AiProvider aiProvider
+            AiProvider aiProvider,
+            AiRunRecorder aiRunRecorder
     ) {
         this.jobService = jobService;
         this.skillMapItemRepository = skillMapItemRepository;
         this.aiProvider = aiProvider;
+        this.aiRunRecorder = aiRunRecorder;
     }
 
     @Transactional
     public SkillMapResponse analyze(UUID jobId) {
         Job job = jobService.require(jobId);
         if (!skillMapItemRepository.existsByJobId(jobId)) {
-            SkillMapFixture fixture = aiProvider.generateStructured(AiOperation.ANALYZE_JOB, job, SkillMapFixture.class);
+            JobAnalysisRequest request = JobAnalysisRequest.from(job);
+            long started = System.currentTimeMillis();
+            SkillMapFixture fixture;
+            try {
+                fixture = aiProvider.generateStructured(AiOperation.ANALYZE_JOB, request, SkillMapFixture.class);
+                if (fixture.items() == null || fixture.items().isEmpty()) {
+                    throw new AiException(AiException.RESPONSE_INVALID, "Job analysis returned no requirements");
+                }
+                aiRunRecorder.record(AiOperation.ANALYZE_JOB, AiRunStatus.SUCCESS, null, System.currentTimeMillis() - started);
+            } catch (AiException exception) {
+                aiRunRecorder.recordFailure(AiOperation.ANALYZE_JOB, exception, System.currentTimeMillis() - started);
+                throw exception;
+            }
             for (SkillMapFixture.Item item : fixture.items()) {
                 skillMapItemRepository.save(new SkillMapItem(
                         job,

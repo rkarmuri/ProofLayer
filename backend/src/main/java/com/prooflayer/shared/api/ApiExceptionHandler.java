@@ -1,5 +1,6 @@
 package com.prooflayer.shared.api;
 
+import com.prooflayer.ai.AiException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -28,6 +29,22 @@ public class ApiExceptionHandler {
     public ResponseEntity<ApiError> unprocessable(UnprocessableException exception) {
         return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
                 .body(new ApiError("UNPROCESSABLE", exception.getMessage()));
+    }
+
+    @ExceptionHandler(AiException.class)
+    public ResponseEntity<ApiError> ai(AiException exception) {
+        String message = switch (exception.getCode()) {
+            case AiException.RESPONSE_INVALID, AiException.RESPONSE_SCHEMA_INVALID ->
+                    "Job analysis returned an invalid result. The model output was rejected.";
+            default ->
+                    "Job analysis is currently unavailable. Verify that the configured local AI provider is running.";
+        };
+        HttpStatus status = switch (exception.getCode()) {
+            case AiException.RESPONSE_INVALID, AiException.RESPONSE_SCHEMA_INVALID -> HttpStatus.UNPROCESSABLE_ENTITY;
+            case AiException.CONFIGURATION_INVALID -> HttpStatus.INTERNAL_SERVER_ERROR;
+            default -> HttpStatus.SERVICE_UNAVAILABLE;
+        };
+        return ResponseEntity.status(status).body(new ApiError(exception.getCode(), message));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

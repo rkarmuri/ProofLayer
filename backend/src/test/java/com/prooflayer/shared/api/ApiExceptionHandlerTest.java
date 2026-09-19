@@ -1,5 +1,6 @@
 package com.prooflayer.shared.api;
 
+import com.prooflayer.ai.AiException;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 
@@ -36,5 +37,21 @@ class ApiExceptionHandlerTest {
         var response = handler.unprocessable(new UnprocessableException("bad relation"));
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
         assertThat(response.getBody().code()).isEqualTo("UNPROCESSABLE");
+    }
+
+    @Test
+    void aiUnavailableDoesNotExposeInternals() {
+        var response = handler.ai(new AiException(AiException.PROVIDER_UNAVAILABLE, "socket details"));
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
+        assertThat(response.getBody().code()).isEqualTo(AiException.PROVIDER_UNAVAILABLE);
+        assertThat(response.getBody().message()).contains("local AI provider is running");
+        assertThat(response.getBody().message()).doesNotContain("socket details");
+    }
+
+    @Test
+    void invalidAiResponseMapsTo422() {
+        var response = handler.ai(new AiException(AiException.RESPONSE_INVALID, "malformed"));
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+        assertThat(response.getBody().message()).contains("invalid result");
     }
 }

@@ -15,7 +15,7 @@ Job + Skill Map → invite → mock session → evidence
   → skill assessments → triage (review queue) → report → human decision
 ```
 
-Intelligence is **fixture JSON** (`ai/fixtures/`, `FakeAiProvider`). There is no live LLM, video, or speech-to-text.
+Intelligence defaults to **fixture JSON** (`ai/fixtures/`, `FakeAiProvider`). `ANALYZE_JOB` can use **Ollama** when `AI_PROVIDER=ollama`. There is no video or speech-to-text.
 
 ## Stack
 
@@ -24,17 +24,17 @@ Intelligence is **fixture JSON** (`ai/fixtures/`, `FakeAiProvider`). There is no
 | API | Java 21, Spring Boot 3.4, `/api/v1` |
 | Data | PostgreSQL 16 (Compose), Flyway, JPA `ddl-auto=validate` |
 | UI | Next.js 15, React 19, port 3000, proxies `/api/*` → `:8081` |
-| AI | `AiProvider` interface + `FakeAiProvider` |
+| AI | `AiProvider` → `FakeAiProvider` (default) or `OllamaAiProvider` (`ANALYZE_JOB`) |
 | Access | Prototype headers `X-ProofLayer-Actor`, `X-ProofLayer-Session-Id` |
 
-Flyway versions in repo: **V1** domain, **V2** evidence/report/decisions, **V3** feedback timestamps, **V4** triage tables.
+Flyway versions in repo: **V1** domain, **V2** evidence/report/decisions, **V3** feedback timestamps, **V4** triage tables, **V5** `ai_runs`.
 
 ## Product modules we actually coded
 
 ### Recruiter setup
 
 - Create/list jobs
-- Analyze JD → mock Skill Map (Java, Spring Boot, REST APIs, PostgreSQL, AWS Lambda)
+- Analyze JD → Skill Map (`FakeAiProvider` fixtures, or validated Ollama JSON mapped to the same Skill Map)
 - Patch skill-map priority
 - Add candidate, attach mock resume, create verification, invite
 
@@ -86,16 +86,16 @@ If the recruiter opens the report before the session completes, triage still loa
 
 ## Tests
 
-Backend `./mvnw test` (needs Compose Postgres): **122** tests last green run, including `VerticalSliceApiTest` (recruiter → candidate → complete → report → triage → human decision).
+Backend `AI_PROVIDER=mock ./mvnw test` (needs Compose Postgres): **140** tests last green run, including `VerticalSliceApiTest` (recruiter → candidate → complete → report → triage → human decision). The `@Tag("ollama")` smoke test is excluded from Surefire and is not required for CI.
 
 Unit coverage includes jobs, skill map, sessions, completion, reports, interceptor, triage rules, and triage service. JaCoCo reports on `test`; there is no coverage gate.
 
 ## What we deliberately did not build
 
-- Real LLM / Ollama (**Task 5**, after this triage slice)
+- Ollama operations other than `ANALYZE_JOB` (resume, questions, evaluation, reports stay on mock)
 - Auth, real resume upload, video capture, STT
 - Originality / session-integrity signals as live features
 - ATS, billing, multi-tenant SaaS, production deploy
 - Auto-hire, auto-reject, opaque scores, leaderboards
 
-Next intelligence step: swap `FakeAiProvider` behind `AiProvider`. Triage must keep reading persisted assessments and evidence so the model never owns the queue.
+Triage still reads persisted assessments and evidence. The model never owns the queue.

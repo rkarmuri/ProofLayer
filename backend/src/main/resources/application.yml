@@ -19,3 +19,11 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+
+prooflayer:
+  ai:
+    provider: ${AI_PROVIDER:mock}
+    model: ${AI_MODEL:llama3.2}
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      timeout-ms: ${OLLAMA_TIMEOUT_MS:60000}

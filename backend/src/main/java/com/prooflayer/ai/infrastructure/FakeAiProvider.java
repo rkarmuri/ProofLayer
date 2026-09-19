@@ -9,10 +9,8 @@ import com.prooflayer.ai.fixtures.QuestionsFixture;
 import com.prooflayer.ai.fixtures.RecruiterReportFixture;
 import com.prooflayer.ai.fixtures.SkillAssessmentsFixture;
 import com.prooflayer.ai.fixtures.SkillMapFixture;
-import org.springframework.stereotype.Component;
 
-/** Fixture-backed AI. Real LLM/Ollama (Task 5) is swapped in after deterministic triage. */
-@Component
+/** Fixture-backed AI. Used when AI_PROVIDER=mock (default for tests and CI). */
 public class FakeAiProvider implements AiProvider {
 
     private final FixtureCatalog fixtures;
