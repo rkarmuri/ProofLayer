@@ -1,0 +1,916 @@
+ProofLayer — Cursor Task #3
+
+Mock End-to-End Recruiter → Candidate → Report Vertical Slice
+
+Project: ProofLayer
+Task: #3 — Mock End-to-End Product Workflow
+Status: Ready for implementation
+Depends on: Task #1 repository foundation + Task #2 persistence/domain
+
+0. READ THESE FILES FIRST
+
+Before changing code, read:
+
+docs/01_product_requirements.md
+
+docs/02_candidate_journey.md
+
+docs/03_recruiter_journey.md
+
+docs/04_verification_engine.md
+
+docs/05_technical_architecture_build_plan.md
+
+CONSTITUTION.md
+
+These files are the source of truth.
+
+Also inspect the implementation produced by Tasks #1 and #2 before making changes.
+
+Important
+
+Do not invent product behavior.
+
+Do not redesign the architecture.
+
+Do not silently change the product specifications.
+
+Do not proceed to Task #4.
+
+1. Goal
+
+Build the first complete ProofLayer vertical slice using deterministic/mock intelligence.
+
+The application must demonstrate this workflow:
+
+Recruiter
+   ↓
+Create Job
+   ↓
+Upload / attach Resume
+   ↓
+Mock Skill Map
+   ↓
+Create Verification
+   ↓
+Invite Candidate
+   ↓
+Candidate opens session
+   ↓
+Candidate starts session
+   ↓
+Mock question
+   ↓
+Candidate submits answer
+   ↓
+Mock evaluation / evidence
+   ↓
+Next question or completion
+   ↓
+Recruiter opens report
+   ↓
+Evidence + interview focus
+
+This task proves that the application workflow and state transitions work before real AI is introduced.
+
+2. Core constraint
+
+This task uses FAKE intelligence only.
+
+Do NOT implement:
+
+Ollama
+
+hosted LLMs
+
+AI question generation
+
+AI answer evaluation
+
+STT
+
+video recording
+
+media uploads
+
+originality detection
+
+behavioral AI
+
+real adaptive reasoning
+
+real Skill Map extraction
+
+Use deterministic/mock implementations that return fixed, predictable data.
+
+The application architecture must still use interfaces where Artifact #5 requires replaceable AI providers.
+
+3. Scope
+
+This task includes:
+
+recruiter job creation
+
+mock JD Skill Map creation
+
+candidate creation
+
+resume attachment using a mock/local reference
+
+verification creation
+
+invitation state
+
+candidate session
+
+mock questions
+
+answer submission
+
+immutable answers
+
+mock evidence
+
+mock skill assessments
+
+recruiter report
+
+interview-focus bullets
+
+basic recruiter decision recording if the existing domain already supports it
+
+This task does NOT include:
+
+authentication
+
+authorization beyond minimal route/session ownership checks needed for the local prototype
+
+real email
+
+real invitation delivery
+
+video
+
+STT
+
+media storage
+
+AI
+
+originality signals
+
+behavioral inference
+
+production deployment
+
+4. Product behavior to preserve
+
+The user should experience two simple flows.
+
+Recruiter
+
+Create Job
+→ review Skill Map
+→ add Candidate + Resume
+→ create Verification
+→ invite
+→ candidate completes
+→ open report
+→ inspect evidence
+→ choose Interview / Review / Do Not Advance
+
+Candidate
+
+Open verification
+→ consent/start mock session
+→ answer question
+→ continue
+→ answer next question
+→ complete
+→ see placeholder Glows and Grows
+
+The UI can be intentionally simple.
+
+This is a workflow proof, not a visual polish task.
+
+5. Backend API
+
+Keep the existing /api/v1 API surface.
+
+Implement only the endpoints necessary for this vertical slice.
+
+Recruiter / job
+
+Create job
+
+POST /api/v1/jobs
+
+Example input:
+
+{
+  "title": "Java Backend Engineer",
+  "description": "Mock job description",
+  "roleLevel": "MID_LEVEL"
+}
+
+Return the created job DTO.
+
+Get job
+
+GET /api/v1/jobs/{jobId}
+
+Generate mock Skill Map
+
+POST /api/v1/jobs/{jobId}/analyze
+
+This does NOT call an LLM.
+
+Return deterministic Skill Map fixture data for a Java Backend Engineer, for example:
+
+Java
+
+Spring Boot
+
+REST APIs
+
+PostgreSQL
+
+AWS Lambda
+
+The fixture must live outside the controller.
+
+Get Skill Map
+
+GET /api/v1/jobs/{jobId}/skill-map
+
+Edit Skill Map
+
+PATCH /api/v1/jobs/{jobId}/skill-map
+
+Support at least:
+
+add/update skill
+
+required/preferred
+
+importance
+
+verification priority
+
+Keep this minimal.
+
+Do not implement question authoring.
+
+6. Candidate / resume
+
+Add candidate
+
+POST /api/v1/jobs/{jobId}/candidates
+
+Example:
+
+{
+  "name": "Demo Candidate",
+  "email": "candidate@example.com"
+}
+
+Attach resume
+
+Use the existing Resume domain.
+
+Do NOT build real file upload.
+
+Accept a deterministic/mock resume record containing:
+
+filename
+
+content type
+
+storage reference
+
+extracted text
+
+Example fixture:
+
+Demo candidate resume:
+
+Java backend engineer with experience developing REST APIs
+using Spring Boot and AWS Lambda. Worked with PostgreSQL,
+S3, unit testing, and CI/CD.
+
+Persist the resume normally.
+
+7. Verification creation
+
+Implement:
+
+POST /api/v1/verifications
+
+The request identifies:
+
+job
+
+candidate
+
+resume
+
+Service behavior:
+
+load the approved Skill Map
+
+create a deterministic verification plan
+
+create an AssessmentSession
+
+create deterministic questions
+
+return verification/session identifiers
+
+Do not generate questions with AI.
+
+8. Mock verification plan
+
+Use a fixed Java Backend fixture with targets such as:
+
+1. Java fundamentals
+2. Spring dependency management
+3. REST API design
+4. AWS Lambda + PostgreSQL scenario
+5. Behavioral: ownership / learning
+
+Use approximately 5–6 total question turns for the happy path.
+
+Behavioral questions and follow-ups count toward the same global question-turn budget.
+
+9. Candidate session endpoints
+
+Implement the minimum required endpoints:
+
+GET  /api/v1/sessions/{sessionId}
+POST /api/v1/sessions/{sessionId}/consent
+POST /api/v1/sessions/{sessionId}/start
+GET  /api/v1/sessions/{sessionId}/current-question
+POST /api/v1/sessions/{sessionId}/answers
+POST /api/v1/sessions/{sessionId}/skip
+POST /api/v1/sessions/{sessionId}/complete
+GET  /api/v1/sessions/{sessionId}/feedback
+
+Do not implement real media endpoints in this task.
+
+Session mode should be initialized as:
+
+VIDEO_EVIDENCE_LIMITED
+
+because actual video is intentionally not implemented in this task.
+
+The UI must not claim that real video evidence was collected.
+
+10. Session state rules
+
+Use the Artifact #5 state machine:
+
+CREATED
+  ↓
+CONSENTED
+  ↓
+DEVICE_READY
+  ↓
+STARTED
+  ↓
+IN_PROGRESS
+  ↓
+COMPLETED
+
+Terminal states remain:
+
+EXPIRED
+CANCELLED
+FAILED_TECHNICAL
+
+For this mock task:
+
+consent endpoint moves CREATED → CONSENTED
+
+start endpoint moves CONSENTED → DEVICE_READY → STARTED → IN_PROGRESS
+
+answer submission stays IN_PROGRESS
+
+final completion moves IN_PROGRESS → COMPLETED
+
+The application owns these transitions.
+
+Mock intelligence must never mutate session state directly.
+
+11. Mock questions
+
+Store questions in the database using the existing Question entity.
+
+Fixture questions:
+
+Q1 — BASELINE
+
+What are the main benefits of dependency injection in a Spring application?
+
+Q2 — APPLICATION
+
+How would dependency injection make a service easier to unit test?
+
+Q3 — RESUME_PROBE
+
+You mentioned building REST APIs with Spring Boot. Tell us about one design decision you made for an API.
+
+Q4 — SCENARIO
+
+Your API starts returning intermittent 500 errors after a deployment. What would you investigate first?
+
+Q5 — BEHAVIORAL
+
+Tell us about a technical decision you later changed. What did you do after you realized the original approach was not working?
+
+Q6 — TRADEOFF
+
+Your Lambda-based API is experiencing database connection pressure as traffic increases. What would you consider changing, and why?
+
+These are fixture questions only.
+
+Do not build a generalized question-generation system yet.
+
+12. Mock answers
+
+The candidate UI must allow the user to type answers for this task.
+
+Do NOT implement speech/video yet.
+
+This is a temporary development mode.
+
+Persist the answer in the existing immutable Answer model.
+
+Fixture answers may be used in automated integration tests, but the UI should also allow manual input.
+
+13. Mock evaluation
+
+Implement a deterministic FakeEvaluationService or equivalent.
+
+It must not call an LLM.
+
+For the demo candidate, produce deterministic evidence such as:
+
+Java
+Demonstrated
+High confidence
+
+Spring Boot
+Demonstrated
+High confidence
+
+REST APIs
+Partially demonstrated
+Medium confidence
+
+AWS Lambda
+Partially demonstrated
+Medium confidence
+
+PostgreSQL
+Limited evidence
+Low confidence
+
+Evidence should trace back to:
+
+skill
+→ question
+→ answer
+
+Use mock rules or fixture mappings, not an LLM.
+
+14. Evidence model
+
+Persist evidence for submitted answers.
+
+Each evidence item must identify:
+
+assessment session
+
+question
+
+answer
+
+competency/skill
+
+evidence type
+
+evidence strength
+
+concise evidence text
+
+Do not store evaluator chain-of-thought.
+
+Only persist the evidence summary required by the product.
+
+Maintain the distinction:
+
+JD requirement
+    ↓
+Candidate claim
+    ↓
+Assessed target
+    ↓
+Evidence-supported conclusion
+
+A skill that was not assessed must remain:
+
+NOT_ASSESSED
+
+It must never become failed.
+
+15. Mock recruiter report
+
+Implement:
+
+GET /api/v1/verifications/{id}/report
+
+Include:
+
+Summary
+
+Candidate: Demo Candidate
+Role: Java Backend Engineer
+Evidence: Moderate
+Session Mode: VIDEO_EVIDENCE_LIMITED
+
+Strengths
+
+Example:
+
+Java fundamentals
+
+Spring dependency management
+
+Gaps
+
+Example:
+
+AWS Lambda / database connection reasoning
+
+Production PostgreSQL troubleshooting
+
+Skill matrix
+
+For each important skill:
+
+resume claim
+
+demonstrated level
+
+confidence
+
+evidence IDs
+
+status
+
+Interview focus
+
+Example:
+
+1. Probe Lambda concurrency and database connections.
+2. Ask for a production PostgreSQL troubleshooting example.
+3. Explore the candidate's decision-making during deployment failures.
+
+No opaque percentage score.
+
+16. Mock Glows and Grows
+
+Implement:
+
+GET /api/v1/sessions/{sessionId}/feedback
+
+Fixture response:
+
+Glows
+
+You explained dependency injection clearly
+and connected it to testability.
+
+Grows
+
+Strengthen your understanding of database
+connection management in serverless workloads.
+
+Do not generate this with AI.
+
+17. Recruiter UI
+
+Build a very simple working recruiter flow.
+
+/recruiter
+
+Show:
+
+create demo job
+
+existing jobs
+
+verification status
+
+Job view
+
+Show:
+
+JD
+
+Skill Map
+
+candidate list
+
+verification status
+
+Candidate/report view
+
+Show:
+
+overall evidence
+
+skill matrix
+
+strengths
+
+gaps
+
+interview focus
+
+evidence drill-down
+
+candidate-submitted answer
+
+recruiter decision controls if supported by the existing domain
+
+The UI does not need polished styling.
+
+The recruiter must be able to understand the happy path.
+
+18. Candidate UI
+
+Build the mock candidate flow under:
+
+/verify/[sessionId]
+
+Screens:
+
+Landing
+
+Expectations
+
+Mock consent
+
+Mock device-ready state
+
+Question
+
+Answer
+
+Completion
+
+Glows and Grows
+
+Because actual video is not part of this task:
+
+do not request camera permission
+
+do not claim video was recorded
+
+mark this as development/mock behavior where useful
+
+The backend session mode remains VIDEO_EVIDENCE_LIMITED.
+
+19. Mock data
+
+Keep fixtures under:
+
+ai/fixtures/
+
+or another clearly documented fixture location.
+
+At minimum include:
+
+java-backend-job
+demo-candidate
+demo-resume
+demo-skill-map
+demo-verification-plan
+demo-questions
+demo-evidence
+demo-feedback
+
+Do not put large fixture data directly in controllers.
+
+20. Architecture rules
+
+Continue using /api/v1
+
+DTOs only at API boundaries
+
+Never return JPA entities directly
+
+Keep domain logic out of controllers
+
+Preserve module boundaries from Artifact #5
+
+Keep session transitions deterministic
+
+Keep mock intelligence behind interfaces where future AI will plug in
+
+No new architecture styles
+
+No microservices
+
+21. Testing requirements
+
+Add integration/API tests for the complete happy path.
+
+Recruiter flow
+
+create job
+
+analyze/create mock Skill Map
+
+edit Skill Map
+
+create candidate
+
+attach resume
+
+create verification
+
+invitation state
+
+Candidate flow
+
+consent
+
+start
+
+retrieve current question
+
+submit answer
+
+retrieve next question
+
+complete session
+
+retrieve Glows and Grows
+
+Report flow
+
+retrieve recruiter report
+
+evidence traces to answer
+
+interview focus exists
+
+candidate cannot access recruiter-only report data
+
+State safety
+
+cannot answer a completed session
+
+cannot incorrectly complete an already completed session
+
+cannot submit the same answer twice
+
+cannot access another session
+
+cannot access another candidate's data
+
+Keep datasource auto-configuration enabled. Use the repository's currently working PostgreSQL integration strategy.
+
+22. Happy-path acceptance test
+
+This scenario must work end to end:
+
+1. Create "Java Backend Engineer" job
+2. Select MID_LEVEL
+3. Generate mock Skill Map
+4. Edit one skill priority
+5. Add Demo Candidate
+6. Attach Demo Resume
+7. Create Verification
+8. Open candidate session
+9. Consent
+10. Start
+11. Answer fixture questions
+12. Complete
+13. Open Glows and Grows
+14. Recruiter opens report
+15. Recruiter sees skill matrix
+16. Recruiter opens AWS evidence
+17. Recruiter sees candidate-submitted answer
+18. Recruiter sees interview focus
+19. Recruiter records Interview if the current domain supports decisions
+
+Everything above must work without an LLM.
+
+23. Explicit non-goals
+
+Do NOT implement:
+
+Ollama
+
+OpenAI or other hosted AI
+
+STT
+
+camera permission
+
+video recording
+
+media upload
+
+originality signals
+
+session-integrity signals
+
+behavioral AI
+
+real adaptive next-question reasoning
+
+real Skill Map extraction
+
+authentication
+
+email delivery
+
+ATS integration
+
+bulk imports
+
+ranking
+
+analytics
+
+billing
+
+production deployment
+
+24. Definition of Done
+
+Task #3 is complete when:
+
+Recruiter can create a job
+
+Mock Skill Map is generated and editable
+
+Candidate can be created
+
+Resume can be attached using fixture/mock storage reference
+
+Verification can be created
+
+Candidate session can be started
+
+Candidate can answer questions
+
+Answers are immutable after submission
+
+Mock evidence is persisted
+
+Session can complete
+
+Recruiter report is available
+
+Evidence traces to candidate answers
+
+Interview focus is displayed
+
+Candidate receives Glows and Grows
+
+Existing tests remain green
+
+New end-to-end/API tests pass
+
+No real AI/video/STT has been introduced
+
+No product artifact was modified silently
+
+25. Final response from Cursor
+
+When finished, report only:
+
+Files created/changed
+
+New API endpoints
+
+New UI routes
+
+Domain/service changes
+
+Tests executed and results
+
+A short manual happy-path verification
+
+Any deviations or ambiguities
+
+Explicit list of deferred features
+
+STOP AFTER TASK #3.
+
+Do not begin Task #4 automatically.

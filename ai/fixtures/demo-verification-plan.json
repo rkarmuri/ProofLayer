@@ -1,0 +1,10 @@
+{
+  "targets": [
+    { "sequence": 1, "name": "Java fundamentals", "skillName": "Java" },
+    { "sequence": 2, "name": "Spring dependency management", "skillName": "Spring Boot" },
+    { "sequence": 3, "name": "REST API design", "skillName": "REST APIs" },
+    { "sequence": 4, "name": "AWS Lambda + PostgreSQL scenario", "skillName": "AWS Lambda" },
+    { "sequence": 5, "name": "Behavioral: ownership / learning", "skillName": "Java" },
+    { "sequence": 6, "name": "Lambda database connection tradeoff", "skillName": "PostgreSQL" }
+  ]
+}

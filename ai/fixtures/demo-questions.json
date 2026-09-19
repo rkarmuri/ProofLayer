@@ -1,0 +1,40 @@
+{
+  "questions": [
+    {
+      "sequence": 1,
+      "questionType": "BASELINE",
+      "skillName": "Spring Boot",
+      "text": "What are the main benefits of dependency injection in a Spring application?"
+    },
+    {
+      "sequence": 2,
+      "questionType": "APPLICATION",
+      "skillName": "Spring Boot",
+      "text": "How would dependency injection make a service easier to unit test?"
+    },
+    {
+      "sequence": 3,
+      "questionType": "RESUME_PROBE",
+      "skillName": "REST APIs",
+      "text": "You mentioned building REST APIs with Spring Boot. Tell us about one design decision you made for an API."
+    },
+    {
+      "sequence": 4,
+      "questionType": "SCENARIO",
+      "skillName": "Java",
+      "text": "Your API starts returning intermittent 500 errors after a deployment. What would you investigate first?"
+    },
+    {
+      "sequence": 5,
+      "questionType": "BEHAVIORAL",
+      "skillName": "Java",
+      "text": "Tell us about a technical decision you later changed. What did you do after you realized the original approach was not working?"
+    },
+    {
+      "sequence": 6,
+      "questionType": "TRADEOFF",
+      "skillName": "AWS Lambda",
+      "text": "Your Lambda-based API is experiencing database connection pressure as traffic increases. What would you consider changing, and why?"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "overallEvidence": "MODERATE",
+  "strengths": [
+    "Java fundamentals",
+    "Spring dependency management"
+  ],
+  "gaps": [
+    "AWS Lambda / database connection reasoning",
+    "Production PostgreSQL troubleshooting"
+  ],
+  "interviewFocus": [
+    "Probe Lambda concurrency and database connections.",
+    "Ask for a production PostgreSQL troubleshooting example.",
+    "Explore the candidate's decision-making during deployment failures."
+  ]
+}

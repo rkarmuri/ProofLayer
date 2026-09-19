@@ -1,0 +1,15 @@
+# Uses the repository docker-compose PostgreSQL. Datasource auto-configuration stays enabled.
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/prooflayer}
+    username: ${SPRING_DATASOURCE_USERNAME:prooflayer}
+    password: ${SPRING_DATASOURCE_PASSWORD:prooflayer}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+prooflayer:
+  ai:
+    provider: mock
